@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sip & Joy | Luxury Cafe & Dining</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            gold: '#C5A059',
+                            dark: '#1a1a1a',
+                            light: '#f9f9f9'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Lato', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:wght@400;700&display=swap');
+        
+        body { font-family: 'Lato', sans-serif; overflow-x: hidden; }
+        h1, h2, h3, h4 { font-family: 'Playfair Display', serif; }
+        
+        /* Floating Badge Animation */
+        .float-badge {
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* Cart Notification Toast */
+        #toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 4px;
+            padding: 16px;
+            position: fixed;
+            z-index: 50;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.5s, bottom 0.5s;
+        }
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+            bottom: 50px;
+        }
+
+        /* Smooth Scroll */
+        html { scroll-behavior: smooth; }
+        
+        /* Parallax Hero */
+        .hero-bg {
+            background-image: linear-gradient(rgba(255,255,255,0.7), rgba(255,255,255,0.9)), url('https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=1920&auto=format&fit=crop');
+            background-attachment: fixed;
+            background-position: center;
+            background-size: cover;
+        }
+    </style>
+</head>
+<body class="bg-white text-gray-800">
+
+    <nav class="fixed w-full z-40 bg-white/95 backdrop-blur-sm shadow-sm transition-all duration-300" id="navbar">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="w-10 h-10 bg-brand-gold rounded-full flex items-center justify-center text-white font-serif font-bold text-xl">S&J</div>
+                <div class="text-2xl font-serif font-bold tracking-wide">Sip & Joy</div>
+            </div>
+            <div class="hidden md:flex items-center space-x-8 font-medium text-sm tracking-widest uppercase">
+                <a href="#home" class="hover:text-brand-gold transition">Home</a>
+                <a href="#menu" class="hover:text-brand-gold transition">Menu</a>
+                <a href="#party" class="hover:text-brand-gold transition">Book Hall</a>
+                <a href="#contact" class="hover:text-brand-gold transition">Contact</a>
+                <button onclick="toggleCart()" class="relative hover:text-brand-gold transition">
+                    <i class="fas fa-shopping-bag text-xl"></i>
+                    <span id="cart-count" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+                </button>
+                <a href="#menu" class="bg-brand-dark text-white px-6 py-2 rounded-full hover:bg-brand-gold transition shadow-lg">Order Now</a>
+            </div>
+        </div>
+    </nav>
+
+    <header id="home" class="relative h-screen flex items-center justify-center hero-bg">
+        <div class="text-center px-6" data-aos="fade-up" data-aos-duration="1000">
+            <p class="text-brand-gold uppercase tracking-[0.3em] mb-4 font-bold">Est. 2023</p>
+            <h1 class="text-6xl md:text-8xl font-bold mb-6 text-brand-dark">Sip, Savour <br>& <span class="text-brand-gold">Joy</span></h1>
+            <p class="text-xl md:text-2xl text-gray-600 mb-10 max-w-2xl mx-auto">Experience luxury dining and the finest brews in the heart of the city.</p>
+            <a href="#menu" class="bg-brand-gold text-white px-10 py-4 rounded-full text-lg font-bold shadow-xl hover:bg-brand-dark transition transform hover:scale-105 inline-block">View Menu</a>
+        </div>
+        
+        <div class="absolute bottom-10 right-10 md:bottom-20 md:right-20 bg-white p-6 rounded-full shadow-2xl float-badge z-10 border border-brand-gold/30 text-center w-40 h-40 flex flex-col items-center justify-center">
+            <i class="fas fa-motorcycle text-brand-gold text-2xl mb-2"></i>
+            <span class="font-bold text-sm text-brand-dark">FREE DELIVERY</span>
+            <span class="text-xs text-gray-500">On orders above</span>
+            <span class="font-bold text-lg text-brand-gold">₹149</span>
+        </div>
+    </header>
+
+    <section class="py-20 bg-brand-light">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-12" data-aos="fade-up">
+                <h2 class="text-4xl font-bold mb-4">Daily Delight</h2>
+                <div class="w-20 h-1 bg-brand-gold mx-auto"></div>
+            </div>
+            
+            <div id="daily-deal-container" class="bg-white rounded-2xl shadow-xl overflow-hidden flex flex-col md:flex-row max-w-4xl mx-auto" data-aos="zoom-in">
+                <div class="md:w-1/2 h-64 md:h-auto relative">
+                    <img id="deal-img" src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?q=80&w=800" class="w-full h-full object-cover" alt="Daily Deal">
+                    <div class="absolute top-4 left-4 bg-red-500 text-white px-3 py-1 text-sm font-bold rounded">TODAY'S SPECIAL</div>
+                </div>
+                <div class="md:w-1/2 p-10 flex flex-col justify-center">
+                    <h3 id="deal-title" class="text-3xl font-bold mb-4 text-brand-dark">Truffle Mushroom Pizza</h3>
+                    <p id="deal-desc" class="text-gray-600 mb-6">Fresh truffle oil, wild mushrooms, and mozzarella on a thin crust.</p>
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-gray-400 line-through text-lg">₹450</span>
+                            <span id="deal-price" class="text-3xl font-bold text-brand-gold ml-2">₹299</span>
+                        </div>
+                        <button onclick="addToCart('Daily Deal: Truffle Pizza', 299)" class="bg-brand-dark text-white px-6 py-2 rounded-full hover:bg-brand-gold transition">Order Now</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-20 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <h2 class="text-4xl font-bold mb-4">Our Best Sellers</h2>
+                <p class="text-gray-500">Most loved by our loyal customers</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                <div class="group relative" data-aos="fade-up" data-aos-delay="100">
+                    <div class="overflow-hidden rounded-xl h-64 mb-4">
+                        <img src="https://images.unsplash.com/photo-1572449043416-55f4685c9bb7?q=80&w=600" class="w-full h-full object-cover transform group-hover:scale-110 transition duration-500">
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h3 class="text-xl font-bold">Classic Cappuccino</h3>
+                            <p class="text-brand-gold">₹180</p>
+                        </div>
+                        <button onclick="addToCart('Classic Cappuccino', 180)" class="w-10 h-10 rounded-full bg-brand-light flex items-center justify-center hover:bg-brand-gold hover:text-white transition"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+                <div class="group relative" data-aos="fade-up" data-aos-delay="200">
+                    <div class="overflow-hidden rounded-xl h-64 mb-4">
+                        <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=600" class="w-full h-full object-cover transform group-hover:scale-110 transition duration-500">
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h3 class="text-xl font-bold">Gourmet Burger</h3>
+                            <p class="text-brand-gold">₹250</p>
+                        </div>
+                        <button onclick="addToCart('Gourmet Burger', 250)" class="w-10 h-10 rounded-full bg-brand-light flex items-center justify-center hover:bg-brand-gold hover:text-white transition"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+                <div class="group relative" data-aos="fade-up" data-aos-delay="300">
+                    <div class="overflow-hidden rounded-xl h-64 mb-4">
+                        <img src="https://images.unsplash.com/photo-1551024709-8f2708d93731?q=80&w=600" class="w-full h-full object-cover transform group-hover:scale-110 transition duration-500">
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h3 class="text-xl font-bold">Berry Cheesecake</h3>
+                            <p class="text-brand-gold">₹310</p>
+                        </div>
+                        <button onclick="addToCart('Berry Cheesecake', 310)" class="w-10 h-10 rounded-full bg-brand-light flex items-center justify-center hover:bg-brand-gold hover:text-white transition"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="menu" class="py-20 bg-brand-light">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-10" data-aos="fade-up">
+                <h2 class="text-5xl font-bold mb-4">The Menu</h2>
+                <p class="text-gray-600">Curated specifically for your taste</p>
+            </div>
+
+            <div class="flex flex-col md:flex-row justify-between items-center mb-10 gap-4" data-aos="fade-in">
+                <div class="flex space-x-4">
+                    <button onclick="setCategory('cafe')" id="btn-cafe" class="px-6 py-2 rounded-full bg-brand-dark text-white transition">Cafe</button>
+                    <button onclick="setCategory('restaurant')" id="btn-restaurant" class="px-6 py-2 rounded-full bg-white text-gray-600 border hover:bg-gray-100 transition">Restaurant</button>
+                </div>
+                
+                <div class="flex items-center gap-2">
+                    <span class="text-sm text-gray-500">Sort by:</span>
+                    <select id="sort-options" onchange="renderMenu()" class="p-2 border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-brand-gold">
+                        <option value="default">Recommended</option>
+                        <option value="loved">Most Loved</option>
+                        <option value="low-high">Price: Low to High</option>
+                        <option value="high-low">Price: High to Low</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="sub-cats" class="flex gap-4 mb-8 overflow-x-auto pb-2 justify-center">
+                </div>
+
+            <div id="menu-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                </div>
+        </div>
+    </section>
+
+    <section class="py-20 bg-brand-dark text-white">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col lg:flex-row gap-12 items-center">
+                <div class="lg:w-1/2 grid grid-cols-2 gap-4" data-aos="fade-right">
+                    <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?q=80&w=500" class="rounded-lg translate-y-8">
+                    <img src="https://images.unsplash.com/photo-1550966871-3ed3c47e2ce2?q=80&w=500" class="rounded-lg">
+                    <img src="https://images.unsplash.com/photo-1521017432531-fbd92d768814?q=80&w=500" class="rounded-lg translate-y-8">
+                    <img src="https://images.unsplash.com/photo-1504754524776-8f4f37790ca0?q=80&w=500" class="rounded-lg">
+                </div>
+                <div class="lg:w-1/2" data-aos="fade-left">
+                    <h2 class="text-4xl font-bold mb-6 text-brand-gold">Why Sip & Joy?</h2>
+                    <div class="space-y-6">
+                        <div class="flex gap-4">
+                            <div class="w-12 h-12 bg-gray-800 rounded-full flex items-center justify-center text-brand-gold"><i class="fas fa-star"></i></div>
+                            <div>
+                                <h4 class="text-xl font-bold">5-Star Hygiene</h4>
+                                <p class="text-gray-400 text-sm">Strict sanitization protocols in our open kitchen.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="w-12 h-12 bg-gray-800 rounded-full flex items-center justify-center text-brand-gold"><i class="fas fa-heart"></i></div>
+                            <div>
+                                <h4 class="text-xl font-bold">Loved by Customers</h4>
+                                <p class="text-gray-400 text-sm">"The best ambience in the city!" - Rahul S.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="w-12 h-12 bg-gray-800 rounded-full flex items-center justify-center text-brand-gold"><i class="fas fa-truck"></i></div>
+                            <div>
+                                <h4 class="text-xl font-bold">Lightning Fast Delivery</h4>
+                                <p class="text-gray-400 text-sm">Hot food at your doorstep in under 30 mins.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="party" class="py-20 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold">Celebrate With Us</h2>
+                <p class="text-gray-500">Book our exclusive halls for your special moments</p>
+            </div>
+            
+            <div class="flex flex-col lg:flex-row gap-10">
+                <div class="lg:w-1/2 space-y-6" data-aos="fade-right">
+                    <div class="relative group overflow-hidden rounded-xl">
+                        <img src="https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=800" class="w-full h-64 object-cover group-hover:scale-110 transition duration-500">
+                        <div class="absolute bottom-0 left-0 bg-gradient-to-t from-black to-transparent w-full p-6">
+                            <h3 class="text-white text-2xl font-bold">Upper Deck Hall</h3>
+                            <p class="text-brand-gold">Capacity: 50 Pax | AC</p>
+                        </div>
+                    </div>
+                    <div class="relative group overflow-hidden rounded-xl">
+                        <img src="https://images.unsplash.com/photo-1464366400600-716872ee9bed?q=80&w=800" class="w-full h-64 object-cover group-hover:scale-110 transition duration-500">
+                        <div class="absolute bottom-0 left-0 bg-gradient-to-t from-black to-transparent w-full p-6">
+                            <h3 class="text-white text-2xl font-bold">Lower Garden Hall</h3>
+                            <p class="text-brand-gold">Capacity: 100 Pax | Open Air</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:w-1/2 bg-gray-50 p-8 rounded-2xl shadow-inner border border-gray-100" data-aos="fade-left">
+                    <h3 class="text-2xl font-bold mb-6">Reservation Form</h3>
+                    <form id="booking-form" onsubmit="handleBooking(event)">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <input type="text" name="name" placeholder="Your Name" required class="p-3 rounded bg-white border focus:border-brand-gold w-full outline-none">
+                            <input type="tel" name="phone" placeholder="Phone Number" required class="p-3 rounded bg-white border focus:border-brand-gold w-full outline-none">
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <input type="date" name="date" required class="p-3 rounded bg-white border focus:border-brand-gold w-full outline-none">
+                            <select name="time" class="p-3 rounded bg-white border focus:border-brand-gold w-full outline-none">
+                                <option>Lunch (12PM - 4PM)</option>
+                                <option>Dinner (7PM - 11PM)</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <select name="hall" class="w-full p-3 rounded bg-white border focus:border-brand-gold outline-none">
+                                <option value="Upper">Upper Deck Hall</option>
+                                <option value="Lower">Lower Garden Hall</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="w-full bg-brand-dark text-white py-3 rounded font-bold hover:bg-brand-gold transition shadow-lg">Check Availability & Book</button>
+                    </form>
+                    <div id="booking-msg" class="hidden mt-4 text-center font-bold text-green-600"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="bg-brand-dark text-white py-20">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                <div>
+                    <h3 class="text-2xl font-serif mb-6 text-brand-gold">Visit Us</h3>
+                    <p class="mb-4 text-gray-400">Shop 42, Luxury Lane, Kota, Rajasthan, India</p>
+                    <p class="mb-2"><i class="fas fa-phone mr-2 text-brand-gold"></i> +91 98765 43210</p>
+                    <p class="mb-4"><i class="fas fa-envelope mr-2 text-brand-gold"></i> hello@sipandjoy.com</p>
+                    <a href="#" class="text-2xl text-white hover:text-brand-gold"><i class="fab fa-instagram"></i></a>
+                </div>
+                
+                <div>
+                    <h3 class="text-2xl font-serif mb-6 text-brand-gold">Your Feedback</h3>
+                    <form onsubmit="handleFeedback(event)">
+                        <textarea class="w-full bg-gray-800 text-white p-3 rounded mb-3 outline-none focus:ring-1 focus:ring-brand-gold" rows="3" placeholder="Tell us about your experience..."></textarea>
+                        <button class="bg-brand-gold text-brand-dark px-6 py-2 rounded font-bold hover:bg-white transition">Send Love</button>
+                    </form>
+                </div>
+
+                <div class="rounded-lg overflow-hidden h-48 bg-gray-700 relative">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3611.776608937021!2d75.8277!3d25.1456!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x396f835f8d08770b%3A0x286348123!2sKota%2C%20Rajasthan!5e0!3m2!1sen!2sin!4v1614000000000!5m2!1sen!2sin" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="cart-sidebar" class="fixed top-0 right-0 h-full w-80 bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300">
+        <div class="p-6 h-full flex flex-col">
+            <div class="flex justify-between items-center mb-6 border-b pb-4">
+                <h3 class="text-xl font-bold">Your Cart</h3>
+                <button onclick="toggleCart()" class="text-gray-500 hover:text-red-500"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="cart-items" class="flex-1 overflow-y-auto space-y-4">
+                <div class="text-center text-gray-400 mt-10">Your cart is empty</div>
+            </div>
+            <div class="border-t pt-4 mt-4">
+                <div class="flex justify-between font-bold text-lg mb-4">
+                    <span>Total:</span>
+                    <span id="cart-total">₹0</span>
+                </div>
+                <button class="w-full bg-brand-dark text-white py-3 rounded hover:bg-brand-gold transition">Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast">Item added to cart!</div>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // 1. Initialize Animations
+        AOS.init({
+            offset: 100,
+            duration: 800,
+            easing: 'ease-in-out',
+            once: true
+        });
+
+        // 2. Menu Data Structure
+        const menuData = [
+            // Cafe - Coffee
+            { id: 1, name: "Espresso Shot", price: 120, category: "cafe", sub: "coffee", orders: 150 },
+            { id: 2, name: "Cappuccino", price: 180, category: "cafe", sub: "coffee", orders: 500, loved: true }, // Most Loved
+            { id: 3, name: "Iced Caramel Macchiato", price: 220, category: "cafe", sub: "coffee", orders: 300 },
+            // Cafe - Beverages
+            { id: 4, name: "Mojito Mint", price: 160, category: "cafe", sub: "beverages", orders: 200 },
+            { id: 5, name: "Berry Blast Smoothie", price: 210, category: "cafe", sub: "beverages", orders: 120 },
+            // Restaurant - Pizza
+            { id: 6, name: "Margherita Supreme", price: 350, category: "restaurant", sub: "pizza", orders: 600, loved: true },
+            { id: 7, name: "Spicy Paneer Tikka Pizza", price: 420, category: "restaurant", sub: "pizza", orders: 450 },
+            // Restaurant - Main Course
+            { id: 8, name: "White Sauce Pasta", price: 290, category: "restaurant", sub: "main", orders: 380 },
+            { id: 9, name: "Hakka Noodles", price: 240, category: "restaurant", sub: "main", orders: 310 },
+            // Restaurant - Starters
+            { id: 10, name: "Crispy Corn", price: 190, category: "restaurant", sub: "starters", orders: 220 }
+        ];
+
+        let currentCategory = 'cafe';
+        let cart = [];
+
+        // 3. Render Menu Logic
+        function renderMenu() {
+            const grid = document.getElementById('menu-grid');
+            const subCatsContainer = document.getElementById('sub-cats');
+            const sortOption = document.getElementById('sort-options').value;
+            
+            grid.innerHTML = '';
+            
+            // Filter Items
+            let items = menuData.filter(item => item.category === currentCategory);
+
+            // Sub-category logic (Dynamic Buttons)
+            const subs = [...new Set(items.map(item => item.sub))];
+            subCatsContainer.innerHTML = subs.map(s => 
+                `<span class="px-4 py-1 bg-white border rounded-full text-sm uppercase font-bold text-gray-500 cursor-default">${s}</span>`
+            ).join('');
+
+            // Sorting Logic
+            if (sortOption === 'low-high') items.sort((a,b) => a.price - b.price);
+            if (sortOption === 'high-low') items.sort((a,b) => b.price - a.price);
+            if (sortOption === 'loved') items = items.filter(i => i.loved || i.orders > 400);
+
+            // Generate HTML
+            items.forEach(item => {
+                const card = `
+                    <div class="bg-white p-4 rounded-xl shadow hover:shadow-2xl transition transform hover:-translate-y-2 border border-gray-100 flex flex-col justify-between h-full">
+                        <div>
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="text-xs font-bold text-brand-gold uppercase tracking-wider">${item.sub}</span>
+                                ${item.loved ? '<i class="fas fa-heart text-red-500" title="Most Loved"></i>' : ''}
+                            </div>
+                            <h3 class="text-xl font-bold mb-1">${item.name}</h3>
+                            <div class="flex text-yellow-400 text-xs mb-3">
+                                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                                <span class="text-gray-400 ml-1">(${item.orders} ordered)</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center mt-4">
+                            <span class="text-2xl font-bold">₹${item.price}</span>
+                            <button onclick="addToCart('${item.name}', ${item.price})" class="bg-brand-dark text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-brand-gold transition shadow-lg">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.innerHTML += card;
+            });
+        }
+
+        // 4. Tab Switching Logic
+        function setCategory(cat) {
+            currentCategory = cat;
+            document.getElementById('btn-cafe').className = cat === 'cafe' ? "px-6 py-2 rounded-full bg-brand-dark text-white transition" : "px-6 py-2 rounded-full bg-white text-gray-600 border hover:bg-gray-100 transition";
+            document.getElementById('btn-restaurant').className = cat === 'restaurant' ? "px-6 py-2 rounded-full bg-brand-dark text-white transition" : "px-6 py-2 rounded-full bg-white text-gray-600 border hover:bg-gray-100 transition";
+            renderMenu();
+        }
+
+        // 5. Cart Functions
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            sidebar.classList.toggle('translate-x-full');
+        }
+
+        function addToCart(name, price) {
+            cart.push({name, price});
+            updateCartUI();
+            showToast(`Added ${name} to cart`);
+        }
+
+        function updateCartUI() {
+            document.getElementById('cart-count').innerText = cart.length;
+            const container = document.getElementById('cart-items');
+            let total = 0;
+            
+            if(cart.length === 0) {
+                container.innerHTML = '<div class="text-center text-gray-400 mt-10">Your cart is empty</div>';
+            } else {
+                container.innerHTML = cart.map((item, index) => {
+                    total += item.price;
+                    return `
+                        <div class="flex justify-between items-center bg-gray-50 p-3 rounded">
+                            <div>
+                                <p class="font-bold text-sm">${item.name}</p>
+                                <p class="text-xs text-gray-500">₹${item.price}</p>
+                            </div>
+                            <button onclick="removeFromCart(${index})" class="text-red-400 text-xs hover:text-red-600">Remove</button>
+                        </div>
+                    `;
+                }).join('');
+            }
+            document.getElementById('cart-total').innerText = '₹' + total;
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
+            toast.className = "show";
+            setTimeout(function(){ toast.className = toast.className.replace("show", ""); }, 3000);
+        }
+
+        // 6. Form Handling (Simulation for Google Sheets)
+        // NOTE: To make this real, you need a Google Apps Script Web App URL
+        
+        function handleBooking(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            const originalText = btn.innerText;
+            btn.innerText = "Checking Availability...";
+            
+            // Simulating API Call
+            setTimeout(() => {
+                // Here is where you would fetch() your Google Sheet Script
+                // fetch('YOUR_GOOGLE_APPS_SCRIPT_URL', { method: 'POST', body: new FormData(e.target)})
+                
+                btn.innerText = originalText;
+                const msg = document.getElementById('booking-msg');
+                msg.classList.remove('hidden');
+                msg.innerText = "Success! Hall is available. Request Sent.";
+                e.target.reset();
+            }, 2000);
+        }
+
+        function handleFeedback(e) {
+            e.preventDefault();
+            alert("Thank you for your precious feedback!");
+            e.target.reset();
+        }
+
+        // Initial Render
+
+        renderMenu();
+
+    </script>
+</body>
+</html>
